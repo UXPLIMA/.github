@@ -118,6 +118,7 @@ A word in `config.conf` is a defect, and a slot number in `messages/` is a defec
 ### Look
 
 - Colors come from roles in `theme.conf` (`<accent>`, `<value>`, `<good>`, `<bad>`, `<money>`), never hex codes in a plugin.
+- The shipped palette is a cartoon palette: saturated, bright colours (red, orange, yellow, green, light blue, blue, purple, pink) that stand out on the dark tooltip, never pastels. The wheel holds all of them, so a screen of tiles reads in many colours, not one.
 - Body text is white. A state color marks a state, never emphasis: green succeeded, red failed, gold is money or attention.
 - A chat line is `<tag:'FEATURE'> <body>sentence with a <value>value</value>.`: one bold feature word, the `▶` separator, white body, at most three colored spans, no result glyph.
 - Lines that are embedded elsewhere (list rows, help lines, formats, placeholder output) carry no prefix.
@@ -190,6 +191,7 @@ A board ranks players by one value (kills, jumps, keys opened) over a period. Ev
 - Window title: centered with `MenuTitles.centre`, no color, no bold, no decoration.
 - The words over a tile's blocks (Description, Details) are plain words in the catalogue; the tile draws them in its own colour. Neither they nor a window title carry a colour tag, an `<h:...>` heading or bold, in any language file.
 - A tile's display name is a single space; its title is the first lore line. Lore order: title, category, blank, description, blank, details, blank, click hint. Built with `Tiles` and `LoreWrap`.
+- A tile's title is painted across two colours. A title that means one thing takes that meaning's gradient on every screen: danger (delete, reset, revoke, ban, anything that destroys) red, money green, coins and other values yellow, attention orange. The catalogue line says so by writing the title in that role (`<bad>`, `<good>`, `<money>`, `<warn>`), and `theme.conf` holds a gradient under each of those role names. Every other title takes the wheel's arc at the tile's slot, so two neighbours never share a colour. A title is never painted in one flat colour, and no menu file names a colour for it.
 - Navigation: `← previous page` and `→ next page` on arrows, `« back` on a feather, page counter muted. No close button. Glyphs are part of the catalog line.
 - Navigation sits in the middle of the bottom row: `« back` in the centre slot, `← previous page` directly left of it, `→ next page` directly right of it (slots 48, 49 and 50 in six rows, 21, 22 and 23 in three). The arrows are drawn on every page, and one with no page to go to does nothing. A menu with nothing to go back to puts the one button that undoes the player's choice in the centre (take the colour or the tag off), or leaves the centre to the frame when it has none. No other button takes these three slots.
 - Materials carry meaning (money a gold ingot, danger TNT). No decorative heads, no glow except as a selected state. Empty slots take a gray pane with a hidden tooltip and no sound.
