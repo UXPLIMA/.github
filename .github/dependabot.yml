@@ -4,6 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # The title check takes only this repository's scopes: "ci(ci): bump ..." passes, "build(deps): ..." does not.
+    commit-message:
+      prefix: "ci(ci)"
     groups:
       actions:
         patterns: ["*"]
