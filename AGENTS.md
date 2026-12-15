@@ -14,7 +14,7 @@ python tools/sync.py --check <repo>                    # a repository's synced f
 
 - **Breaking every repository at once.** Repositories pin `uxm-ci.yml` by commit, so a change here reaches them only when their pin moves. Never ask them to call it at `@main`.
 - **Billed features.** The organization is on GitHub Free. The shared workflow must never send a private repository's job to a GitHub-hosted runner: private repositories pass `runner: '["self-hosted","uxplima"]'`.
-- **Editing a synced file downstream.** `docs/internals/uxm-conventions.md`, `shared/.editorconfig` and `shared/.gitattributes` are canonical here. A repository changes them only by changing them here first and running `tools/sync.py --write`.
+- **Editing a synced file downstream.** `docs/internals/uxm-conventions.md`, `shared/.editorconfig`, `shared/.gitattributes` and the plugin files in `shared/plugin/` are canonical here. A repository changes them only by changing them here first and running `tools/sync.py --write` (`--plugin` for a plugin).
 
 ## Invariants
 

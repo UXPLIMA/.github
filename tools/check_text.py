@@ -20,6 +20,8 @@ SKIPPED_DIRS = {".git", "vendor", "build", ".gradle", "node_modules", "run", ".i
 ROOT_MARKDOWN = {"README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md", "profile/README.md"}
 DOC_FOLDERS = ("docs/user/", "docs/internals/", "docs/operations/")
 FREE_FOLDERS = (".agents/", ".github/")
+# Canonical copies of files that tools/sync.py writes into other repositories; their links resolve there.
+SYNCED_FOLDER = "shared/"
 # Markdown a product ships as data (sample pages a documentation product serves), not documentation.
 CONTENT_FOLDER = "content/"
 # A README next to one of these is the page a package registry shows for a published package.
@@ -142,7 +144,7 @@ def _markdown_allowed(root: Path, path: str) -> bool:
     name = PurePosixPath(path).name
     if path in ROOT_MARKDOWN or path == "docs/README.md" or NOTICE.match(name):
         return True
-    if path.startswith(DOC_FOLDERS + FREE_FOLDERS + (CONTENT_FOLDER,)):
+    if path.startswith(DOC_FOLDERS + FREE_FOLDERS + (CONTENT_FOLDER, SYNCED_FOLDER)):
         return True
     return name == "README.md" and "/" in path and _is_package(root / path)
 
@@ -162,7 +164,8 @@ def _check_markdown_file(root: Path, path: str, text: str, lines: list[str]) -> 
     if limit is not None and len(lines) > limit:
         findings.append(Finding(path, len(lines), "length", f"{len(lines)} lines, limit {limit}"))
     if path not in UNCHECKED_TEXT:
-        findings += _check_links(root, path, lines)
+        if not path.startswith(SYNCED_FOLDER):
+            findings += _check_links(root, path, lines)
     return findings
 
 
