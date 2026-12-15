@@ -20,11 +20,11 @@ A repository contains these documentation files and no others outside `docs/`, `
 
 | Path | Purpose |
 |---|---|
-| `README.md` | What the product is, a quick start, links. For buyers and server owners. |
+| `README.md` | What the product is, a quick start, links. For buyers and server owners. A public plugin opens with a banner taken in game, release, CI, platform and licence badges, and download, manual and issue links, then its features with an in-game picture, the way uxm-skyblock does. Pictures live in `docs/images/`. |
 | `AGENTS.md` | The guide for coding agents. See [AGENTS.md](#agentsmd). |
 | `CLAUDE.md` | One line: `@AGENTS.md`. |
 | `CHANGELOG.md` | User-facing changes per release, written by release-please and curated. |
-| `LICENSE` | MIT for public libraries. Private plugins carry none. |
+| `LICENSE` | MIT for public libraries. A public plugin is GPL-3.0, and an API module other plugins compile against carries its own MIT `LICENSE`. Private plugins carry none. |
 | `docs/README.md` | Index of the documentation. |
 | `docs/user/` | For operators: install, configure, commands, permissions, placeholders, troubleshooting. |
 | `docs/internals/` | How it works and why. Always `overview.md`; `uxm-conventions.md` is synced in. |
