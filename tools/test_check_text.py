@@ -99,6 +99,39 @@ class CheckTextTest(unittest.TestCase):
         self.write("docs/user/a.md", "# A\n\n```\nx " + EM_DASH + " y\n```\n")
         self.assertEqual(self.rules(), ["dash"])
 
+    def plugin_rules(self):
+        return [f.rule for f in check_text.check(self.root, plugin=True)]
+
+    def test_plugin_code_comment_fails(self):
+        self.write("src/main/java/A.java", "/** Doc. */\nclass A { int a; // note\n}\n")
+        self.write("build.gradle.kts", "// a note\nplugins {}\n")
+        self.assertEqual(self.plugin_rules(), ["comment", "comment", "comment"])
+
+    def test_plugin_directive_and_strings_pass(self):
+        self.write(
+            "src/main/java/A.java",
+            'class A {\n  String u = "http://x"; // spotless:off\n  String t = """\n    // text\n    """;\n}\n',
+        )
+        self.assertEqual(self.plugin_rules(), [])
+
+    def test_code_comment_passes_without_plugin(self):
+        self.write("src/main/java/A.java", "/** Doc. */\nclass A {}\n")
+        self.assertEqual(self.rules(), [])
+
+    def test_shipped_comment_over_two_lines_fails(self):
+        self.write("src/main/resources/config.conf", "# One.\n# Two.\n# Three.\nkey = 1\n")
+        self.assertEqual(self.plugin_rules(), ["comment-length"])
+
+    def test_shipped_comment_story_fails(self):
+        self.write("src/main/resources/menus/a.conf", "# This used to be a switch.\nkey = 1\n")
+        self.write("src/main/resources/config.conf", "# Every competitor has one.\nkey = 1\n")
+        self.assertEqual(self.plugin_rules(), ["comment-story", "comment-story"])
+
+    def test_short_shipped_comment_and_migration_pass(self):
+        self.write("src/main/resources/config.conf", "# Seconds between shots. 0 turns it off.\nkey = 1\n")
+        self.write("src/main/resources/db/migration/V1__a.sql", "-- we keep this\n")
+        self.assertEqual(self.plugin_rules(), [])
+
     def test_date_in_comment_fails(self):
         self.write("src/A.java", "// fixed on 2026-09-22\nclass A {}\n")
         self.write("build.gradle.kts", "# 2026-09-22 note\n")

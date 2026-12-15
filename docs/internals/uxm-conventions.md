@@ -77,7 +77,9 @@ A word in `config.conf` is a defect, and a slot number in `messages/` is a defec
 
 - HOCON (`.conf`) through Configurate, two space indent, kebab-case keys.
 - Order inside `config.conf`: general values, `language`, `storage`, feature blocks, `menu`, content references.
-- Every block opens with a comment that says what it does and what a wrong value causes. Comments give ranges and consequences (`# 1 to 6. Higher values cost more memory.`), never types.
+- A comment in a shipped file is at most two lines, directly above the key or block it describes. It says what the value does now, then its unit, range or off value: `# Seconds between two shots. 0 turns the cooldown off.` Never types.
+- A file opens with one line naming what it holds. A key whose name and default say everything carries no comment. A message file comments only a placeholder that needs it, in one line.
+- A shipped comment never tells a story: no history (`used to`, an earlier release), no comparison with another product, no first person, no reasoning about the design. That belongs in `docs/user/` or the pull request.
 - Every default works: a fresh server starts without an edit. A value only the operator can fill (a webhook URL) ships empty with a comment.
 - No secret, no absolute path, no value duplicated across files.
 - One name for one thing in every plugin: `effects` for the action lines an event runs, `visuals` for how something looks, `leaderboard`, `time-zone`, `network.server-name` for this backend's name on the network. A plugin that renames a key or a block moves the operator's old one on the next start, value and comment kept, and a test covers the move.
@@ -261,6 +263,6 @@ A board ranks players by one value (kills, jumps, keys opened) over a period. Ev
 - Public methods validate arguments at the boundary; value objects validate in the constructor.
 - No empty catch, no `printStackTrace`. A caught exception is named for what it is, not `e`.
 - Prefer records, sealed types, pattern matching and `switch` expressions. No Lombok.
-- Comments say why, never what. No dates, names, history, issue numbers or decision ids in comments; git and the pull request hold those. A disabled check or an accepted cost carries its reason in one line.
-- Javadoc is required on uxmLib's public API and on ports; elsewhere only where intent is not obvious.
+- Plugin code carries no comments, Javadoc included. Names, types and tests say what the code does; the pull request says why. The only comment kept is one a tool reads (`// spotless:off`, `// fall through`). `check_text.py --plugin` enforces this and the shipped-file rules.
+- Javadoc is written on uxmLib's public API, where other plugins read it; the library keeps comments short and about the present.
 - English everywhere in code, configuration and documentation. No em dash or en dash.
