@@ -28,6 +28,10 @@ on:
       java:
         type: string
         default: "25"
+      plugin:
+        description: Whether the repository is a plugin, held to the plugin comment rules.
+        type: boolean
+        default: false
       scopes:
         description: Space separated commit scopes allowed in pull request titles.
         type: string
@@ -118,10 +122,13 @@ jobs:
           ref: ${{ inputs.tools-ref }}
           path: .uxm-tools
           persist-credentials: false
-      - run: |
+      - env:
+          PLUGIN: ${{ inputs.plugin }}
+        run: |
           py=python3; python --version >/dev/null 2>&1 && py=python
           mv .uxm-tools "$RUNNER_TEMP/uxm-tools"
-          "$py" "$RUNNER_TEMP/uxm-tools/tools/check_text.py" .
+          flag=""; [ "$PLUGIN" = "true" ] && flag="--plugin"
+          "$py" "$RUNNER_TEMP/uxm-tools/tools/check_text.py" $flag .
 
   title:
     if: github.event_name == 'pull_request' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository || !contains(inputs.runner, 'self-hosted'))

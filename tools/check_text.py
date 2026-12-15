@@ -1,8 +1,9 @@
 """Check a repository's documentation files and text against the repository standard.
 
-    python tools/check_text.py <repo-root>
+    python tools/check_text.py [--plugin] <repo-root>
 
-Prints one `path:line: rule: detail` line per finding and exits 1 when there is any.
+With --plugin it also holds a plugin to the comment rules: no comment in code but a tool directive, and
+shipped files with short comments that say what a value does. Prints one `path:line: rule: detail` line per finding and exits 1 when there is any.
 """
 
 from __future__ import annotations
@@ -42,6 +43,21 @@ FENCE = re.compile(r"^\s*(```|~~~)")
 # A date inside quotes is an example of a value an operator writes, not a note.
 QUOTED = re.compile(r"\"[^\"]*\"|'[^']*'")
 
+# A comment a tool reads, the only comment plugin code keeps.
+DIRECTIVE = re.compile(
+    r"spotless:(on|off)|@formatter:|falls? ?through|NOPMD|noinspection|CHECKSTYLE|NOSONAR|language=|\$NON-NLS|^// ignored$",
+    re.IGNORECASE,
+)
+CODE_SUFFIXES = {".java", ".kt", ".kts"}
+SHIPPED_SUFFIXES = {".conf", ".yml", ".yaml"}
+SHIPPED_COMMENT_LINES = 2
+# Words a comment uses when it tells the story of the code instead of what a value does.
+STORY = re.compile(
+    r"\bused to\b|competitor|incumbent|\brivals?\b|earlier release|\bno longer\b|\banymore\b|"
+    r"\bwe\b|\bour\b|\bI\b(?!/O)|\bTODO\b|\bthe market\b|\bother plugins?\b",
+    re.IGNORECASE,
+)
+
 AGENTS_MAX_LINES = 200
 PAGE_MAX_LINES = 400
 SKILL_MAX_LINES = 500
@@ -58,7 +74,7 @@ class Finding:
         return f"{self.path}:{self.line}: {self.rule}: {self.detail}"
 
 
-def check(root: Path) -> list[Finding]:
+def check(root: Path, plugin: bool = False) -> list[Finding]:
     findings: list[Finding] = []
     for path in _files(root):
         text = _read_text(root / path)
@@ -71,14 +87,18 @@ def check(root: Path) -> list[Finding]:
             findings += _check_markdown_file(root, path, text, lines)
         if path not in UNCHECKED_TEXT:
             findings += _check_lines(path, lines)
+        if plugin:
+            findings += _check_plugin_comments(path, text.replace("\r\n", "\n"), lines)
     return findings
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 1:
-        print("usage: check_text.py <repo-root>", file=sys.stderr)
+    plugin = "--plugin" in argv
+    args = [a for a in argv if a != "--plugin"]
+    if len(args) != 1:
+        print("usage: check_text.py [--plugin] <repo-root>", file=sys.stderr)
         return 2
-    findings = check(Path(argv[0]))
+    findings = check(Path(args[0]), plugin)
     for finding in findings:
         print(finding)
     return 1 if findings else 0
@@ -188,6 +208,64 @@ def _commentary_lines(path: str, lines: list[str]) -> list[tuple[int, str]]:
     if PurePosixPath(path).suffix not in COMMENT_SUFFIXES:
         return []
     return [(n, line) for n, line in enumerate(lines, start=1) if line.lstrip().startswith(COMMENT_STARTS)]
+
+
+def _check_plugin_comments(path: str, text: str, lines: list[str]) -> list[Finding]:
+    suffix = PurePosixPath(path).suffix
+    if suffix in CODE_SUFFIXES:
+        return [
+            Finding(path, text.count("\n", 0, start) + 1, "comment", "plugin code carries no comments; say it in a name or the pull request")
+            for start, end in _code_comments(text)
+            if not DIRECTIVE.search(text[start:end])
+        ]
+    if suffix in SHIPPED_SUFFIXES and "src/main/resources/" in path and "/db/" not in path:
+        return _check_shipped_comments(path, lines)
+    return []
+
+
+def _check_shipped_comments(path: str, lines: list[str]) -> list[Finding]:
+    findings: list[Finding] = []
+    run = 0
+    for number, line in enumerate(lines, start=1):
+        if not line.lstrip().startswith("#"):
+            run = 0
+            continue
+        run += 1
+        if run == SHIPPED_COMMENT_LINES + 1:
+            findings.append(Finding(path, number, "comment-length", f"more than {SHIPPED_COMMENT_LINES} comment lines; say what the value does, the rest goes in docs/user"))
+        story = STORY.search(line)
+        if story:
+            findings.append(Finding(path, number, "comment-story", f"{story.group(0)}: a shipped comment says what a value does now"))
+    return findings
+
+
+def _code_comments(text: str) -> list[tuple[int, int]]:
+    spans: list[tuple[int, int]] = []
+    i, n = 0, len(text)
+    while i < n:
+        if text.startswith('"""', i):
+            j = i + 3
+            while j < n and not text.startswith('"""', j):
+                j += 2 if text[j] == "\\" else 1
+            i = j + 3
+        elif text[i] in "\"'":
+            j = i + 1
+            while j < n and text[j] != text[i] and text[j] != "\n":
+                j += 2 if text[j] == "\\" else 1
+            i = j + 1
+        elif text.startswith("//", i):
+            j = text.find("\n", i)
+            j = n if j < 0 else j
+            spans.append((i, j))
+            i = j
+        elif text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            spans.append((i, j))
+            i = j
+        else:
+            i += 1
+    return spans
 
 
 def _prose_lines(lines: list[str]) -> list[tuple[int, str]]:
