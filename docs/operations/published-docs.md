@@ -9,8 +9,8 @@ it does and what it defaults to, without opening a file or asking. A plugin's ma
 
 - A plugin's manual is `content/minecraft/plugins/<name>/`, where `<name>` is the plugin name in lower case
   (`uxmparkour`). A setup's is under `content/minecraft/setups/`.
-- `docs/user/` in the plugin repository stays the short guide that ships with the code. The manual is the full
-  account, written for the buyer.
+- The manual is the only operator guide: a plugin repository holds no `docs/user/`, and its `README.md` links the
+  manual.
 - A plugin's own section of the manual is replaced only by a manual that says at least as much. Before a page is
   deleted, what it says is read and either carried into the new page or checked to be wrong.
 

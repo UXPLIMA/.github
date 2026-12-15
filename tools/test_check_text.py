@@ -102,6 +102,10 @@ class CheckTextTest(unittest.TestCase):
     def plugin_rules(self):
         return [f.rule for f in check_text.check(self.root, plugin=True)]
 
+    def test_synced_copies_pass(self):
+        self.write("shared/plugin/docs/README.md", "# Docs\n\n[x](internals/missing.md)\n")
+        self.assertEqual(self.rules(), [])
+
     def test_plugin_code_comment_fails(self):
         self.write("src/main/java/A.java", "/** Doc. */\nclass A { int a; // note\n}\n")
         self.write("build.gradle.kts", "// a note\nplugins {}\n")

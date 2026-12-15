@@ -23,13 +23,15 @@ A repository contains these documentation files and no others outside `docs/`, `
 | `README.md` | What the product is, a quick start, links. For buyers and server owners. A public plugin opens with a banner taken in game, release, CI, platform and licence badges, and download, manual and issue links, then its features with an in-game picture, the way uxm-skyblock does. Pictures live in `docs/images/`. |
 | `AGENTS.md` | The guide for coding agents. See [AGENTS.md](#agentsmd). |
 | `CLAUDE.md` | One line: `@AGENTS.md`. |
-| `CHANGELOG.md` | User-facing changes per release, written by release-please and curated. |
+| `CHANGELOG.md` | User-facing changes per release, written by release-please and curated. A plugin has none: its notes are the GitHub release. |
 | `LICENSE` | MIT for public libraries. A public plugin is GPL-3.0, and an API module other plugins compile against carries its own MIT `LICENSE`. Private plugins carry none. |
 | `docs/README.md` | Index of the documentation. |
 | `docs/user/` | For operators: install, configure, commands, permissions, placeholders, troubleshooting. |
 | `docs/internals/` | How it works and why. Always `overview.md`; `uxm-conventions.md` is synced in. |
 | `docs/operations/` | How to develop, test and release it. |
 | `.agents/skills/` | Agent skills. `.claude/skills` points to it. |
+
+**A plugin repository** keeps one fixed set, the same in every plugin: `README.md`, `LICENSE`, `AGENTS.md`, `CLAUDE.md`, `docs/README.md`, `docs/operations/development.md`, `docs/internals/uxm-conventions.md` and the README's pictures in `docs/images/`. Everything but the README, the licence and the pictures is written by `tools/sync.py --plugin` and is identical in every plugin. A plugin's manual is on docs.uxplima.com ([Published documentation](published-docs.md)), so a plugin repository has no `CHANGELOG.md`, no `docs/user/` and no page about its own internals.
 
 Never committed: plans, research notes, work logs, decision records, numbered docs, dated notes, task lists, screenshots for one pull request. Working material stays outside the repository; progress lives in the issue.
 
@@ -132,7 +134,7 @@ A repository's `ci.yml` calls the reusable workflows in `UXPLIMA/.github`.
 
 - Nothing in this standard may cost money: the organization stays on GitHub Free. Public repositories protect `main` with a ruleset (pull requests only, `required` and `title` must pass, linear history, no force push). Private repositories cannot have rulesets on the Free plan, so the same rules hold by practice there: changes arrive through pull requests and merge only when `required` is green.
 - Branch names are short and hyphenated without prefixes (`key-limits`).
-- Pull request titles are conventional commits: `type(scope): summary`, lower case, under 72 characters. Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`. Scopes are listed in the repository's `AGENTS.md`.
+- Pull request titles are conventional commits: `type(scope): summary`, lower case, under 72 characters. Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`. Scopes are listed in the repository's `AGENTS.md`, or for a plugin in the `scopes` of its `ci.yml`.
 - The body has three parts: Problem, Change, Verification (what was run and what it showed), and ends with `Closes #<issue>`.
 - Pull requests are squash-merged; the title becomes the commit on `main`. Auto-merge is on.
 - One issue, one pull request. Unrelated fixes go in separate pull requests.
@@ -144,7 +146,7 @@ A repository's `ci.yml` calls the reusable workflows in `UXPLIMA/.github`.
 - Semantic Versioning, tags `<repository>-vX.Y.Z`, managed by release-please from the conventional commits.
 - Versions stay below 1.0.0 while the API or the configuration format still changes. A breaking change carries `!` and a `BREAKING CHANGE:` footer; before 1.0.0 it bumps the minor.
 - For a plugin, breaking means an operator must edit a file or loses data. Configuration and storage migrations exist so that this is rare.
-- Before merging a release pull request, its changelog entry is rewritten for operators: Added, Changed, Fixed, Removed. Internal refactors and tests are left out. The same entry replaces the notes in the pull request body, between its first and last lines, which release-please reads to cut the release.
+- Before merging a release pull request, its notes are rewritten for operators: Added, Changed, Fixed, Removed. Internal refactors and tests are left out. The notes in the pull request body, between its first and last lines, are what release-please cuts the release from; a repository with a `CHANGELOG.md` gets the same entry there. A plugin sets `skip-changelog` in `release-please-config.json`.
 - A plugin release attaches the shaded jar and a `SHA256SUMS` file to the GitHub release. uxmLib and `uxm-gradle` publish to `repo.uxplima.com`.
 - Every repository restarts at `0.0.1` when it migrates to this standard.
 
@@ -159,7 +161,7 @@ A repository's `ci.yml` calls the reusable workflows in `UXPLIMA/.github`.
 - **Text check** (`UXPLIMA/.github`): only the allowed documentation files; `CLAUDE.md` is exactly `@AGENTS.md`; `AGENTS.md` at most 200 lines, pages at most 400; no em or en dash; no dates, issue numbers or decision ids in docs and comments; links resolve.
 - **Title check:** conventional commit format and a known scope.
 - **Build:** Spotless, Error Prone, NullAway, `-Werror`, the ArchUnit test, skipped and aborted tests fail, jar verification.
-- **Synced files:** `docs/internals/uxm-conventions.md`, `.editorconfig`, `.gitattributes` and the shared `.gitignore` are written by `tools/sync.py` in `UXPLIMA/.github` and checked nightly; a drift is fixed like a red `main`.
+- **Synced files:** `docs/internals/uxm-conventions.md`, `.editorconfig`, `.gitattributes` and the shared `.gitignore` are written by `tools/sync.py` in `UXPLIMA/.github` and checked nightly; a plugin also gets its `AGENTS.md`, `CLAUDE.md`, `docs/README.md` and `docs/operations/development.md` from `tools/sync.py --plugin`. A drift is fixed like a red `main`.
 
 ## Migrating a repository
 
