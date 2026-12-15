@@ -263,6 +263,6 @@ A board ranks players by one value (kills, jumps, keys opened) over a period. Ev
 - Public methods validate arguments at the boundary; value objects validate in the constructor.
 - No empty catch, no `printStackTrace`. A caught exception is named for what it is, not `e`.
 - Prefer records, sealed types, pattern matching and `switch` expressions. No Lombok.
-- Plugin code carries no comments, Javadoc included. Names, types and tests say what the code does; the pull request says why. The only comment kept is one a tool reads (`// spotless:off`, `// fall through`). `check_text.py --plugin` enforces this and the shipped-file rules.
+- Plugin code carries no comments, Javadoc included. Names, types and tests say what the code does; the pull request says why. The only comment kept is one a tool reads (`// spotless:off`, `// fall through`, and `// ignored` in a catch that drops an exception on purpose, its variable named for why: `catch (NoSuchFileException alreadyGone)`). `check_text.py --plugin` enforces this and the shipped-file rules.
 - Javadoc is written on uxmLib's public API, where other plugins read it; the library keeps comments short and about the present.
 - English everywhere in code, configuration and documentation. No em dash or en dash.

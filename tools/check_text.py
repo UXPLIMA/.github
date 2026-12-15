@@ -45,7 +45,7 @@ QUOTED = re.compile(r"\"[^\"]*\"|'[^']*'")
 
 # A comment a tool reads, the only comment plugin code keeps.
 DIRECTIVE = re.compile(
-    r"spotless:(on|off)|@formatter:|falls? ?through|NOPMD|noinspection|CHECKSTYLE|NOSONAR|language=|\$NON-NLS",
+    r"spotless:(on|off)|@formatter:|falls? ?through|NOPMD|noinspection|CHECKSTYLE|NOSONAR|language=|\$NON-NLS|^// ignored$",
     re.IGNORECASE,
 )
 CODE_SUFFIXES = {".java", ".kt", ".kts"}

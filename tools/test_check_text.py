@@ -114,6 +114,10 @@ class CheckTextTest(unittest.TestCase):
         )
         self.assertEqual(self.plugin_rules(), [])
 
+    def test_ignored_in_empty_catch_passes(self):
+        self.write("src/main/java/A.java", "class A {\n  void f() {\n    try { g(); } catch (Exception notThere) {\n      // ignored\n    }\n  }\n}\n")
+        self.assertEqual(self.plugin_rules(), [])
+
     def test_code_comment_passes_without_plugin(self):
         self.write("src/main/java/A.java", "/** Doc. */\nclass A {}\n")
         self.assertEqual(self.rules(), [])
